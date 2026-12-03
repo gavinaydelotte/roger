@@ -29,29 +29,35 @@ def library():
                     return f"{code[1]} {code[2]} · Canvas downloads"
         return key
 
-    if current:
-        st.subheader("Current courses")
-        st.caption(f"{term} · Saved course list")
-    names = list(current)
-    for offset in range(0, len(names), 2):
-        columns = st.columns(2)
-        for column, name in zip(columns, names[offset : offset + 2]):
-            with column.container(border=True, key=f"course_card_{names.index(name)}"):
-                st.markdown("**" + name + "**")
-                count = len(current[name])
-                st.caption(f"{count} saved document" + ("" if count == 1 else "s"))
-                if st.button("Open course", key="open_" + name, width="stretch"):
-                    st.session_state.chosen_course = name
-    with st.expander("Other saved coursework", expanded=not bool(current)):
-        other = st.selectbox("Course folder", list(groups), format_func=label, index=None)
-        if other and st.button("Open folder"):
-            st.session_state.chosen_course = other
-        if st.button("Refresh saved files"):
-            st.session_state.pop("local_catalog", None)
-            st.rerun()
     course = st.session_state.get("chosen_course")
     if course not in current and course not in groups:
+        if current:
+            st.subheader("Current courses")
+            st.caption(f"{term} · Saved coursework")
+        names = list(current)
+        for offset in range(0, len(names), 2):
+            columns = st.columns(2)
+            for index, (column, name) in enumerate(
+                zip(columns, names[offset : offset + 2]), offset
+            ):
+                with column.container(key=f"course_card_{index}"):
+                    count = len(current[name])
+                    if st.button(name, key="open_" + name, width="stretch", help=f"Open {name}"):
+                        st.session_state.chosen_course = name
+                        st.rerun()
+                    st.caption(f"{count} saved document" + ("" if count == 1 else "s"))
+        with st.expander("Other saved coursework", expanded=not bool(current)):
+            other = st.selectbox("Course folder", list(groups), format_func=label, index=None)
+            if other and st.button("Open folder"):
+                st.session_state.chosen_course = other
+                st.rerun()
+            if st.button("Refresh saved files"):
+                st.session_state.pop("local_catalog", None)
+                st.rerun()
         return
+    if st.button("All courses", icon=":material/arrow_back:", type="tertiary"):
+        st.session_state.pop("chosen_course", None)
+        st.rerun()
     st.subheader(course if course in current else label(course))
     section = st.radio("Show", ["Documents", "Syllabus"], horizontal=True, key="view_" + course)
     files = current[course] if course in current else groups[course]

@@ -18,6 +18,6 @@ def header(character):
         '<header class="roger-brand">'
         f'<img src="data:image/png;base64,{artwork}" alt="" width="52" height="52">'
         '<div class="roger-brand-name"><h1>Roger</h1><span>Course workspace</span></div>'
-        '<span class="roger-session">Session only</span>'
+        ""
         "</header>"
     )

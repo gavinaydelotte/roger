@@ -73,7 +73,13 @@ def main():
     if st.session_state.pop("open_reader", False):
         st.session_state.workspace = "Reader"
         st.session_state.upload_generation = st.session_state.get("upload_generation", 0) + 1
-    workspace = st.radio("Workspace", ["Courses", "Reader"], horizontal=True, key="workspace")
+    workspace = st.radio(
+        "Workspace",
+        ["Courses", "Reader"],
+        horizontal=True,
+        key="workspace",
+        label_visibility="collapsed",
+    )
     if workspace == "Courses":
         dashboard()
         return

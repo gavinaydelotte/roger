@@ -8,9 +8,9 @@ against the pinned Streamlit version. It is not a published or general-purpose S
 ## Design brief
 
 Subject: a student's reading desk. Job: open a reading and write one's own notes.
-Use a cool mist canvas, white document surfaces, slate ink, a restrained blue
-accent and a mint reading-edge marker. Use Avenir Next or system fallbacks for
-labels; the PDF keeps its original typography. Roger's original beaver artwork
+Use the original warm paper canvas, forest-green ink, serif course titles and
+patterned covers. Reserve white surfaces for documents and notes. Use Avenir Next or system fallbacks for
+labels; the PDF keeps its original typography. Roger’s original retriever artwork
 anchors the header. No monogram sidebar, dashboard metrics, decorative gradients,
 floating cards, large marketing headline or invented product language.
 

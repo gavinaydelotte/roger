@@ -47,11 +47,16 @@ def clear_connection():
 
 
 def dashboard():
-    st.subheader("Courses")
     if st.get_option("server.address") not in ("127.0.0.1", "localhost", "::1"):
         st.info("The saved Babson connection is available in Roger’s local preview.")
         return
-    view = st.radio("Course source", ["Saved coursework", "Live Canvas"], horizontal=True)
+    view = st.radio(
+        "Course source",
+        ["Saved coursework", "Live Canvas"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="course_source",
+    )
     if view == "Saved coursework":
         library()
         return
