@@ -72,11 +72,16 @@ def main():
     st.session_state.setdefault("reading_notes", {})
     if st.session_state.pop("open_reader", False):
         st.session_state.workspace = "Reader"
+        st.session_state.upload_generation = st.session_state.get("upload_generation", 0) + 1
     workspace = st.radio("Workspace", ["Courses", "Reader"], horizontal=True, key="workspace")
     if workspace == "Courses":
         dashboard()
         return
-    uploaded = st.file_uploader("Open a course document", type=[ext[1:] for ext in SUPPORTED])
+    uploaded = st.file_uploader(
+        "Open a course document",
+        type=[ext[1:] for ext in SUPPORTED],
+        key=f"upload-{st.session_state.get('upload_generation', 0)}",
+    )
     source = (
         (uploaded.name, uploaded.getvalue()) if uploaded else st.session_state.get("course_reading")
     )

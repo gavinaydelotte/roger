@@ -1,6 +1,7 @@
 from html.parser import HTMLParser
 
 import streamlit as st
+from roger_ui.library import library
 from src.server.document_preview import SUPPORTED, preview
 from src.server.streamlit_canvas import ORIGIN, download, owner_token, request_page, save_connection
 
@@ -49,6 +50,10 @@ def dashboard():
     st.subheader("Courses")
     if st.get_option("server.address") not in ("127.0.0.1", "localhost", "::1"):
         st.info("The saved Babson connection is available in Roger’s local preview.")
+        return
+    view = st.radio("Course source", ["Saved coursework", "Live Canvas"], horizontal=True)
+    if view == "Saved coursework":
+        library()
         return
     if not st.session_state.get("canvas_requested"):
         if not st.button("Connect to Babson Canvas", type="primary"):
