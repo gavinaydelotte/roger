@@ -2,6 +2,7 @@
 
 import json
 from src.server.streamlit_page import page_text
+from src.server.study_cli import FORMATS, PROVIDERS, binary, generate
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -86,3 +87,41 @@ def tools(reading, data):
             "Compare with the source", key=f"compare-{source}-{subject}"
         ):
             st.text(text)
+
+        if st.get_option("server.address") in ("localhost", "127.0.0.1", "::1"):
+            provider = st.selectbox("Study with AI", list(PROVIDERS), key="study-provider")
+            form = st.selectbox("Make a study set", FORMATS, key="study-format")
+            excerpt = text if len(text) <= 12000 else selected[:12000]
+            with st.expander("Source sent to " + provider):
+                st.text(excerpt)
+            if not binary(provider):
+                st.info(f"Install and sign in to {provider} on the computer running Roger.")
+            elif st.button("Send passage to " + provider, key="generate-" + source):
+                try:
+                    with st.spinner("Creating your study set…"):
+                        cards = generate(provider, form, subject, excerpt)
+                    st.session_state.generated_set = (source, form, provider, cards)
+                except (ValueError, OSError) as error:
+                    st.warning(
+                        str(error) if isinstance(error, ValueError) else "Could not start the CLI."
+                    )
+            saved = st.session_state.get("generated_set")
+            if saved and saved[0] == source:
+                _, kind, author, cards = saved
+                st.subheader(kind)
+                st.caption(f"{author} · {reading['name']} · Page {page}")
+                for index, card in enumerate(cards, 1):
+                    st.text(f"{index}. {card['question']}")
+                    if st.toggle(
+                        "Reveal answer", key=f"reveal-{source}-{index}-{card['question'][:40]}"
+                    ):
+                        st.text(card["answer"])
+                        st.text("Source: " + card["quote"])
+                export = "\n\n".join(
+                    c["question"] + "\n" + c["answer"] + "\nSource: " + c["quote"] for c in cards
+                )
+                st.download_button(
+                    "Download study set",
+                    f"{reading['name']} · Page {page}\n\n" + export,
+                    "roger-study.txt",
+                )

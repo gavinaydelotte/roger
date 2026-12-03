@@ -6,6 +6,24 @@ A working Canvas API credential is required. The Syllabus section shows the
 published syllabus body and matching files. Choose Files to preview course
 documents. PDF and text open directly. Office previews use LibreOffice.
 
+### Study workspace
+
+Choose **Study**, add notes or up to four course documents, select relevant pages,
+and choose a format. Practice sets include hints and linked source labels. Study
+notes download as text, presentations as PowerPoint, and supported numerical
+examples as editable Excel models. The formula lab plots the effect of changing
+one input at a time. Each generation sends the displayed sources to the selected
+CLI provider. Keep each selection within 24,000 characters.
+
+### Study with your own CLI
+
+Run Roger on the same computer as Codex CLI or Claude Code. Sign in there
+with `codex login` or `claude auth login`. In Reader, open a document, choose
+a page, and expand **Study this page**. Choose a provider and format, inspect
+the source, then choose **Send passage**. The provider uses that student's
+account. Each generated question includes a revealable answer and a checked
+source excerpt. Download the set to keep it after the session.
+
 # Roger
 
 Roger is being reduced to a Python and Streamlit class project. The current base

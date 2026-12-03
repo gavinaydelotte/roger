@@ -75,11 +75,16 @@ def main():
         st.session_state.upload_generation = st.session_state.get("upload_generation", 0) + 1
     workspace = st.radio(
         "Workspace",
-        ["Courses", "Reader"],
+        ["Courses", "Reader", "Study"],
         horizontal=True,
         key="workspace",
         label_visibility="collapsed",
     )
+    if workspace == "Study":
+        from roger_ui.studio import studio
+
+        studio()
+        return
     if workspace == "Courses":
         dashboard()
         return
@@ -107,6 +112,7 @@ def main():
             st.error(str(error))
             notes_download()
         else:
+            st.session_state.last_study_reading = source
             document, note_column = st.columns([2, 1], gap="large")
             with document:
                 with st.container(key="roger_reading"):

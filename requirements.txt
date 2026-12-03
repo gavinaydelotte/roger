@@ -1,3 +1,6 @@
 streamlit[pdf]==1.67.0
 streamlit-pdf==2.1.0
 requests==2.34.2
+python-pptx==1.0.2
+XlsxWriter==3.3.5
+pypdf==7.2.0
