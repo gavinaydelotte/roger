@@ -73,7 +73,9 @@ def catalog():
 def open_saved(path):
     resolved = path.resolve(strict=True)
     if resolved != path or not (
-        resolved.is_relative_to(COURSEWORK) or resolved.parent == DOWNLOADS
+        resolved.is_relative_to(COURSEWORK)
+        or resolved.is_relative_to(ATLAS_COURSES)
+        or resolved.parent == DOWNLOADS
     ):
         raise ValueError("The file has moved. Refresh the course list.")
     with os.fdopen(os.open(resolved, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as handle:
@@ -82,3 +84,51 @@ def open_saved(path):
             raise ValueError("Choose a nonempty document up to 8 MB.")
         data = handle.read(MAX_READING_BYTES + 1)
     return preview(path.name, data)
+
+
+ATLAS_COURSES = Path.home() / "Atlas/Projects/Coursework"
+
+
+def current_courses(groups):
+    """Read this Mac's saved roster independently of the number of local files."""
+    import json
+
+    roster_file = (
+        Path.home() / "Library/Application Support/Atlas Reader Class/course-dashboard.json"
+    )
+    if not roster_file.is_file():
+        return "", {}
+    roster = json.loads(roster_file.read_text())
+    entries = {}
+    for course in roster["courses"]:
+        documents = set(groups.get("Canvas course " + course["id"], []))
+        for relative in course["folders"]:
+            root = (ATLAS_COURSES / relative).resolve()
+            if not root.is_relative_to(ATLAS_COURSES):
+                continue
+            for directory, folders, files in os.walk(root):
+                folders[:] = [
+                    d
+                    for d in folders
+                    if not d.startswith(".")
+                    and d
+                    not in {
+                        "Atlas Reader",
+                        "node_modules",
+                        "__pycache__",
+                        "cicd-demo",
+                        "supabase-demo",
+                        "Setup Scripts",
+                    }
+                    and not (Path(directory) / d).is_symlink()
+                ]
+                for name in files:
+                    path = Path(directory) / name
+                    if (
+                        path.suffix.lower() in SUPPORTED
+                        and not name.startswith((".", "~$"))
+                        and not path.is_symlink()
+                    ):
+                        documents.add(path)
+        entries[course["name"]] = sorted(documents, key=lambda p: (p.name.casefold(), str(p)))
+    return roster["term"], entries

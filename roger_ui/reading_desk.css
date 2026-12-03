@@ -128,3 +128,12 @@ textarea:focus-visible {
     transition: none !important;
   }
 }
+
+[class*="st-key-course_card_"] {
+  background: var(--roger-sheet);
+  border-top: 4px solid #27718a !important;
+  padding: 0.8rem 1rem;
+}
+.st-key-course_card_1 { border-top-color: #347459 !important; }
+.st-key-course_card_2 { border-top-color: #83596d !important; }
+.st-key-course_card_3 { border-top-color: #98632d !important; }
