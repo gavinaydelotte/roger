@@ -1,4 +1,84 @@
+## Using Roger on your Mac
+
+Open Courses and choose **Connect to Babson Canvas**. Roger reads the course list
+from your signed-in Chrome session on this Mac. Select a class and choose
+**Syllabus** to search its visible course locations. When several sources match,
+choose the one you need. Open course attachments from Chrome or your computer.
+PDF and text work directly. PowerPoint, Word, Excel and OpenDocument previews
+use an installed LibreOffice renderer to produce static PDF pages.
+
+This local onboarding uses Chrome and macOS accessibility. Hosted API onboarding
+requires a Canvas developer key enabled by the institution, a registered callback
+and a per-user authorization grant. The local Chrome workflow does not issue
+API tokens. Earlier implementation notes follow.
+
 # Roger
+
+Roger is being reduced to a Python and Streamlit class project. The current base
+opens a PDF or text reading, displays the original PDF pages, and lets a student
+write and download their own notes. The final AI feature set is still to be chosen
+with Brandon. This version does not complete or submit assignments.
+
+## Run the Streamlit version
+
+Use Python 3.12 and uv in this same project folder:
+
+```sh
+uv venv --python 3.12
+uv pip install -r requirements.txt
+.venv/bin/python -m streamlit run streamlit_app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+If `.venv` already exists, reuse it and install the requirements. No Node server,
+Canvas token, AI account, local model or separate application folder is needed.
+Open http://127.0.0.1:8501. Notes are kept in the current Streamlit session only;
+download them before closing the page. Uploads are limited to 8 MB. Notes for up
+to eight readings can be kept during a session; changing readings restores the
+matching notes. A PDF viewer failure is not OCR or text extraction.
+
+Run the Python checks:
+
+```sh
+.venv/bin/python -B -m unittest discover -s tests -p 'test_streamlit_*.py'
+```
+
+## Design and interaction
+
+The visual layer is local to this app; it is not another AI framework or a
+separate frontend server. Its brief and review roles are in `roger_ui/CONTEXT.md`.
+Note editing runs in a Streamlit fragment, so it updates the notebook without
+rerunning the PDF view. Downloads do not request a rerun. Styles are tested
+against the pinned Streamlit version; upgrades require visual and keyboard checks.
+
+## Streamlit Community Cloud
+
+This same repository has `streamlit_app.py`, a single runtime `requirements.txt`,
+and `.streamlit/config.toml`. Select Python 3.12 and `streamlit_app.py` when
+creating the Community Cloud app. The Python PDF viewer is included; no Node,
+macOS OCR executable, system voice engine, CLI agent or database is required.
+Cloud deployment has not been performed. Review the reduced scope and access
+requirements before publishing a shared instance. Files and notes are session
+content, not durable cloud storage. No private owner data or credentials belong
+in the repository.
+
+## Current source
+
+- `streamlit_app.py` — Streamlit presentation and session interactions.
+- `src/python/reading_notes.py` — upload validation, reading identity and note export.
+- `tests/test_streamlit_*.py` — Python validation and app checks.
+- `roger_ui/` — a small Python/CSS design layer, with Roger’s own header and reading surfaces.
+- `public/assets/beaver-simple.png` — original Roger artwork reused in the header and app icon.
+
+The local `roger-before-streamlit` Git checkpoint preserves the earlier tracked
+state, including its pending local edits. No existing project folder or file was
+moved or deleted. The older Node implementation below is retained for recovery;
+it is not part of the new Streamlit runtime. Retirement follows review of which
+capabilities should remain. Transition acceptance is recorded locally in
+`Planning/Streamlit Transition.md`.
+
+---
+
+# Earlier Node implementation reference
 
 Roger is a local study workspace: connect a course, read its materials, ask cited questions, and build small interactive tools around the way you study. It is a classroom prototype, not an official Canvas or college service.
 
@@ -51,9 +131,9 @@ Canvas login and returns to the course list after consent. Configure
 default local port is `http://127.0.0.1:3847/api/canvas/oauth/callback`.
 The requested scopes must match the school's approved GET routes for the
 features in use, including the profile endpoint. OAuth access and refresh
-tokens stay in the local server session. **Local developer setup** retains the
-manual token field for one's own institution-authorized tests.
-[Canvas developer key requirements](https://developerdocs.instructure.com/services/canvas/oauth2/file.developer_keys)
+tokens stay in the local server session. For your own local test, open
+**Settings → Personal token setup**, then open Canvas account settings and use
+your personal access token. [Canvas token guidance](https://developerdocs.instructure.com/services/canvas/oauth2/file.oauth#manual-token-generation)
 
 ## Study and read
 

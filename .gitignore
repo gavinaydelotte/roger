@@ -34,3 +34,6 @@ feature-library.json
 
 # Private source-change rollback journal; never published.
 .roger-changes/
+
+# Streamlit provider credentials are local only.
+.streamlit/secrets.toml

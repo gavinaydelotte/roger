@@ -1,30 +1,25 @@
-name: Quality
+name: Roger Python Checks
 on:
   push:
   pull_request:
 permissions:
   contents: read
 concurrency:
-  group: quality-${{ github.ref }}
+  group: roger-python-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  reader:
+  streamlit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-          cache: npm
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - run: npm run setup
-      - run: npx --no-install playwright install --with-deps chromium
-      - run: npm run check
-      - run: npm run verify:gates
-      - run: npm run test:workflow
-        env:
-          READER_BROWSER_CHANNEL: chromium
-          READER_PYTHON: ${{ github.workspace }}/.venv/bin/python
+          cache: pip
+      - run: python -m venv .venv
+      - run: .venv/bin/python -m pip install --require-hashes -r requirements-dev.txt
+      - run: .venv/bin/python -m pip install -r requirements.txt
+      - run: .venv/bin/python -m ruff check streamlit_app.py roger_ui src/python/reading_notes.py tests/test_streamlit_app.py tests/test_streamlit_reading.py
+      - run: .venv/bin/python -m ruff format --check streamlit_app.py roger_ui src/python/reading_notes.py tests/test_streamlit_app.py tests/test_streamlit_reading.py
+      - run: .venv/bin/python -B -m unittest discover -s tests -p 'test_streamlit_*.py'
