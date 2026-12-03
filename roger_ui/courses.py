@@ -1,10 +1,7 @@
 from html.parser import HTMLParser
 
 import streamlit as st
-import subprocess  # noqa: TID251
-from roger_ui.syllabus import syllabus_control
 from src.server.document_preview import SUPPORTED, preview
-from src.server.course_tabs import chrome_tabs, read_tab
 from src.server.streamlit_canvas import ORIGIN, download, owner_token, request_page, save_connection
 
 SECTIONS = {
@@ -53,32 +50,10 @@ def dashboard():
     if st.get_option("server.address") not in ("127.0.0.1", "localhost", "::1"):
         st.info("The saved Babson connection is available in Roger’s local preview.")
         return
-    syllabus_control()
-    with st.expander("Open a document from signed-in Chrome", expanded=True):
-        if st.button("Find open Canvas files"):
-            try:
-                st.session_state.canvas_file_tabs = chrome_tabs()
-            except (OSError, subprocess.SubprocessError):
-                st.warning("Chrome could not list your open Canvas files.")
-        tabs = st.session_state.get("canvas_file_tabs")
-        if tabs:
-            row = st.selectbox("Course file", tabs, format_func=lambda item: item[2])
-            if st.button("Read course document", type="primary"):
-                try:
-                    with st.spinner("Opening the selected Canvas document…"):
-                        st.session_state.course_reading = read_tab(row)
-                    st.session_state.open_reader = True
-                    st.rerun()
-                except (ValueError, OSError, subprocess.SubprocessError):
-                    st.error(
-                        "Roger could not open that document. Check that the file page is open in signed-in Chrome and downloads go to Downloads."
-                    )
-        elif tabs == []:
-            st.info(
-                "Open a document’s file page in your Canvas course, then find open files again."
-            )
-    if not st.toggle("Use Canvas API connection", value=False):
-        return
+    if not st.session_state.get("canvas_requested"):
+        if not st.button("Connect to Babson Canvas", type="primary"):
+            return
+        st.session_state.canvas_requested = True
     try:
         with st.expander(
             "Canvas connection", expanded=st.session_state.get("canvas_reconnect", False)
@@ -100,7 +75,31 @@ def dashboard():
         if not selected:
             return
         cid = int(selected["id"])
-        section = st.radio("Browse", list(SECTIONS), horizontal=True)
+        section = st.radio("Browse", ["Syllabus", *SECTIONS], horizontal=True, index=1)
+        if section == "Syllabus":
+            detail, _ = request_page(
+                ORIGIN + f"/api/v1/courses/{cid}?include[]=syllabus_body", token
+            )
+            body = PlainText()
+            body.feed(detail.get("syllabus_body") or "")
+            if body.parts:
+                st.text(" ".join(body.parts))
+            matches = listing(f"courses/{cid}/files?search_term=syllab", token)
+            if matches:
+                file = st.selectbox(
+                    "Syllabus files", matches, format_func=lambda r: r["display_name"]
+                )
+                if st.button("Open in reader"):
+                    st.session_state.course_reading = preview(
+                        file["display_name"], download(cid, file, token)
+                    )
+                    st.session_state.open_reader = True
+                    st.rerun()
+            elif not body.parts:
+                st.info(
+                    "Canvas returned no syllabus text or file matching ‘syllab’ for this course."
+                )
+            return
         rows = listing(f"courses/{cid}/{SECTIONS[section]}", token)
 
         def title(row):
@@ -137,7 +136,7 @@ def dashboard():
         if "401" in str(error):
             st.session_state.canvas_reconnect = True
             st.warning(
-                "Babson rejected the saved token. Open Canvas connection and enter a current token."
+                "Babson rejected the saved connection. An administrator-issued Babson Canvas token can be saved under Canvas connection."
             )
             return
         st.warning(

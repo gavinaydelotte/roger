@@ -1,16 +1,10 @@
 ## Using Roger on your Mac
 
-Open Courses and choose **Connect to Babson Canvas**. Roger reads the course list
-from your signed-in Chrome session on this Mac. Select a class and choose
-**Syllabus** to search its visible course locations. When several sources match,
-choose the one you need. Open course attachments from Chrome or your computer.
-PDF and text work directly. PowerPoint, Word, Excel and OpenDocument previews
-use an installed LibreOffice renderer to produce static PDF pages.
-
-This local onboarding uses Chrome and macOS accessibility. Hosted API onboarding
-requires a Canvas developer key enabled by the institution, a registered callback
-and a per-user authorization grant. The local Chrome workflow does not issue
-API tokens. Earlier implementation notes follow.
+Choose **Connect to Babson Canvas** in Courses. Roger contacts Canvas from its
+local server and displays courses or a connection error in the current tab.
+A working Canvas API credential is required. The Syllabus section shows the
+published syllabus body and matching files. Choose Files to preview course
+documents. PDF and text open directly. Office previews use LibreOffice.
 
 # Roger
 
