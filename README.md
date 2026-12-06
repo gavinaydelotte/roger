@@ -10,7 +10,7 @@ work or change grades in Canvas.
 For a portable walkthrough choose **Courses → Sample course → Open the case reading**.
 Write a note, then choose **Study → Recall practice**, explain the reading from
 memory, compare against the source, and download the revision. Use the sample
-course's turnout slider to explore how attendance changes profit. This case is
+course's turnout, price per cup, variable cost, and fixed-cost inputs to compare scenarios. Roger calculates whole-unit break-even, explains when positive fixed costs cannot be recovered, and exports the inputs and result as CSV. This case is
 original demonstration material. It contains no institutional records.
 
 The optional **Live Canvas** tab requires an authorized Babson credential.
