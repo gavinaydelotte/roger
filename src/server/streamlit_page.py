@@ -1,7 +1,11 @@
+import io
 import json
 import shutil
 import subprocess  # noqa: TID251
 from pathlib import Path
+
+from pypdf import PdfReader
+from pypdf.errors import PdfReadError
 
 OCR = Path.home() / "Library/Application Support/Atlas/current/runtime/atlas-pdf-ocr"
 
@@ -22,6 +26,16 @@ def _extract(data, page):
         text = result.stdout.decode("utf-8").strip()
         if text:
             return text, "Embedded text"
+    else:
+        try:
+            pages = PdfReader(io.BytesIO(data)).pages
+            if not 1 <= page <= len(pages):
+                raise ValueError("Choose a page in this document.")
+            text = (pages[page - 1].extract_text() or "").strip()
+            if text:
+                return text, "Embedded text"
+        except (PdfReadError, IndexError, KeyError) as error:
+            raise ValueError("This PDF page could not be opened.") from error
     if page <= 150 and OCR.is_file():
         result = subprocess.run(
             [str(OCR), str(page)], input=data, capture_output=True, timeout=45, check=True, env=env
