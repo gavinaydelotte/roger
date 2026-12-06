@@ -1,5 +1,7 @@
 """Local course controls and a self-contained classroom demonstration."""
 
+from decimal import Decimal, ROUND_CEILING
+
 import streamlit as st
 from src.server import offline_course as store
 from src.server.document_preview import SUPPORTED
@@ -50,8 +52,35 @@ def sample_course():
             )
     with st.expander("Try a different turnout"):
         volume = st.slider("Drinks sold", 0, 150, 80)
-        st.metric("Profit after fixed costs", f"${volume * 3 - 180:,}")
-        st.caption("Drinks sold × ($5 price − $2 variable cost) − $180 fixed costs")
+        left, middle, right = st.columns(3)
+        price = left.number_input("Price per cup ($)", 0.0, 100.0, 5.0, 0.25)
+        cost = middle.number_input("Cost per cup ($)", 0.0, 100.0, 2.0, 0.25)
+        fixed = right.number_input("Event costs ($)", 0.0, 10000.0, 180.0, 5.0)
+        margin, profit, units = venture_result(price, cost, fixed, volume)
+        st.metric("Profit after fixed costs", f"${profit:,.2f}")
+        if units is None:
+            st.info(
+                "Each sale contributes zero or less. At these prices, selling more cannot recover the event costs."
+            )
+        else:
+            st.caption(f"Break-even: {units} cups · Contribution per cup: ${margin:,.2f}")
+        st.download_button(
+            "Export this scenario",
+            f"cups,price_per_cup,cost_per_cup,event_costs,profit,break_even_cups\n{volume},{price},{cost},{fixed},{profit},{units if units is not None else ''}\n",
+            "venture-scenario.csv",
+            "text/csv",
+            on_click="ignore",
+        )
+
+
+def venture_result(price, cost, fixed, volume):
+    """Use decimal currency and round the required number of sales up to a whole cup."""
+    price, cost, fixed = (Decimal(str(value)) for value in (price, cost, fixed))
+    margin = price - cost
+    units = 0 if fixed == 0 else None
+    if margin > 0:
+        units = int((fixed / margin).to_integral_value(rounding=ROUND_CEILING))
+    return margin, volume * margin - fixed, units
 
 
 def assignment_list(course):

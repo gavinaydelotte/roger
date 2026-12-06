@@ -31,6 +31,15 @@ class OfflineCourseTests(unittest.TestCase):
             store.set_done(course, task, True)
             self.assertTrue(store.tasks(course)[0][-1])
 
+    def test_venture_sensitivity_and_unreachable_break_even(self):
+        from roger_ui.offline import venture_result
+
+        self.assertEqual(venture_result(5, 2, 180, 80), (3, 60, 60))
+        self.assertEqual(venture_result(5, 2, 180, 40)[1], -60)
+        self.assertEqual(venture_result(4.99, 2, 180, 60)[2], 61)
+        self.assertIsNone(venture_result(2, 3, 180, 80)[2])
+        self.assertEqual(venture_result(2, 2, 0, 0)[2], 0)
+
     def test_invalid_input(self):
         with self.assertRaises(ValueError):
             store.save_document("Finance", "empty.pdf", b"", False)
