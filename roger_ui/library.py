@@ -2,6 +2,9 @@
 
 import re
 import streamlit as st
+from roger_ui.offline import assignment_list, import_document, open_reader
+from src.server import offline_course as store
+from src.server.document_preview import preview
 from src.server.local_library import catalog, current_courses, open_saved
 
 
@@ -15,11 +18,9 @@ def library():
             return
     groups = st.session_state.local_catalog
     term, current = st.session_state.get("roster", ("", {}))
-    if not groups and not current:
-        st.info(
-            "Saved Canvas downloads and documents in your Babson OneDrive Coursework folder appear here."
-        )
-        return
+    current = dict(current)
+    for name in store.courses():
+        current.setdefault(name, [])
 
     def label(key):
         if key.startswith("Canvas course "):
@@ -34,6 +35,15 @@ def library():
         if current:
             st.subheader("Current courses")
             st.caption(f"{term} · Saved coursework")
+        with st.expander("Add your own course", expanded=not bool(current)):
+            with st.form("create-course", clear_on_submit=True):
+                name = st.text_input("Course name", max_chars=100)
+                if st.form_submit_button("Create course"):
+                    try:
+                        st.session_state.chosen_course = store.add_course(name)
+                        st.rerun()
+                    except ValueError as error:
+                        st.warning(str(error))
         names = list(current)
         for offset in range(0, len(names), 2):
             columns = st.columns(2)
@@ -41,7 +51,7 @@ def library():
                 zip(columns, names[offset : offset + 2]), offset
             ):
                 with column.container(key=f"course_card_{index}"):
-                    count = len(current[name])
+                    count = len(current[name]) + len(store.documents(name))
                     if st.button(name, key="open_" + name, width="stretch", help=f"Open {name}"):
                         st.session_state.chosen_course = name
                         st.rerun()
@@ -59,27 +69,35 @@ def library():
         st.session_state.pop("chosen_course", None)
         st.rerun()
     st.subheader(course if course in current else label(course))
-    section = st.radio("Show", ["Documents", "Syllabus"], horizontal=True, key="view_" + course)
+    section = st.radio(
+        "Show", ["Documents", "Syllabus", "Assignments"], horizontal=True, key="view_" + course
+    )
+    if section == "Assignments":
+        assignment_list(course)
+        return
+    import_document(course)
     files = current[course] if course in current else groups[course]
     if section == "Syllabus":
         files = [p for p in files if re.search(r"syllab|course outline", p.name, re.I)]
-    if not files:
+    options = [(p.name, p, None) for p in files]
+    for name, digest, syllabus in store.documents(course):
+        if section != "Syllabus" or syllabus or re.search(r"syllab|course outline", name, re.I):
+            options.append((name, None, digest))
+    if not options:
         st.info(
-            "No saved syllabus was found for this course."
-            if section == "Syllabus"
-            else "No documents are saved for this course yet."
+            "Add a syllabus above." if section == "Syllabus" else "Add a document to start reading."
         )
         return
-    path = st.selectbox("Saved document", files, format_func=lambda p: p.name)
+    name, path, digest = st.selectbox("Saved document", options, format_func=lambda item: item[0])
     if st.button("Open in reader", type="primary"):
         try:
-            st.session_state.course_reading = open_saved(path)
+            source = (
+                open_saved(path) if path else preview(name, store.contents(course, name, digest))
+            )
+            open_reader(source)
         except (OSError, ValueError) as error:
             st.error(
                 str(error)
                 if isinstance(error, ValueError)
-                else "This file is unavailable on this Mac. Check its OneDrive download status."
+                else "This file is unavailable on this Mac."
             )
-            return
-        st.session_state.open_reader = True
-        st.rerun()

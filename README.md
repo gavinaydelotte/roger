@@ -1,10 +1,21 @@
-## Using Roger on your Mac
+## Present Roger without Canvas
 
-Choose **Connect to Babson Canvas** in Courses. Roger contacts Canvas from its
-local server and displays courses or a connection error in the current tab.
-A working Canvas API credential is required. The Syllabus section shows the
-published syllabus body and matching files. Choose Files to preview course
-documents. PDF and text open directly. Office previews use LibreOffice.
+Run the Streamlit app locally using the command below. **Courses → Saved coursework**
+opens the course library on this Mac. Open an existing class or add a course,
+save a PDF or Office document, mark a syllabus, and use Assignments for a personal
+checklist. Imported documents and assignment checkmarks persist on this computer.
+Saved documents reflect the last available copy. Personal checkmarks never submit
+work or change grades in Canvas.
+
+For a portable walkthrough choose **Courses → Sample course → Open the case reading**.
+Write a note, then choose **Study → Recall practice**, explain the reading from
+memory, compare against the source, and download the revision. Use the sample
+course's turnout slider to explore how attendance changes profit. This case is
+original demonstration material. It contains no institutional records.
+
+The optional **Live Canvas** tab requires an authorized Babson credential.
+Roger's presentation can run entirely from saved files. Personal course folders
+and the local credential are accessible only in the loopback configuration.
 
 ### Study workspace
 
@@ -79,7 +90,7 @@ in the repository.
 - `src/python/reading_notes.py` — upload validation, reading identity and note export.
 - `tests/test_streamlit_*.py` — Python validation and app checks.
 - `roger_ui/` — a small Python/CSS design layer, with Roger’s own header and reading surfaces.
-- `public/assets/beaver-simple.png` — original Roger artwork reused in the header and app icon.
+- `public/assets/roger-peek.png` — original Roger artwork reused in the header and app icon.
 
 The local `roger-before-streamlit` Git checkpoint preserves the earlier tracked
 state, including its pending local edits. No existing project folder or file was

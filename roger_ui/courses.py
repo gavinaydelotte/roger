@@ -2,6 +2,7 @@ from html.parser import HTMLParser
 
 import streamlit as st
 from roger_ui.library import library
+from roger_ui.offline import sample_course
 from src.server.document_preview import SUPPORTED, preview
 from src.server.streamlit_canvas import ORIGIN, download, owner_token, request_page, save_connection
 
@@ -47,16 +48,12 @@ def clear_connection():
 
 
 def dashboard():
-    if st.get_option("server.address") not in ("127.0.0.1", "localhost", "::1"):
-        st.info("The saved Babson connection is available in Roger’s local preview.")
+    local = st.get_option("server.address") in ("127.0.0.1", "localhost", "::1")
+    sources = ["Saved coursework", "Sample course", "Live Canvas"] if local else ["Sample course"]
+    view = st.radio("Course source", sources, horizontal=True, key="course_source")
+    if view == "Sample course":
+        sample_course()
         return
-    view = st.radio(
-        "Course source",
-        ["Saved coursework", "Live Canvas"],
-        horizontal=True,
-        label_visibility="collapsed",
-        key="course_source",
-    )
     if view == "Saved coursework":
         library()
         return

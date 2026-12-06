@@ -15,16 +15,13 @@ from src.server.study_material import MODES, MODELS, calculate, lesson, slides, 
 
 def studio():
     st.subheader("Study")
-    if st.get_option("server.address") not in ("localhost", "127.0.0.1", "::1"):
-        st.info("Local CLI connections are available when Roger runs on your computer.")
-        return
     uploads = st.file_uploader(
         "Course materials", type=[v[1:] for v in SUPPORTED], accept_multiple_files=True
     )
     notes = st.text_area("Paste your notes", max_chars=12000)
     files = [(f.name, f.getvalue()) for f in uploads[:4]]
     current = st.session_state.get("last_study_reading")
-    if current and st.checkbox("Include open reading · " + current[0]):
+    if current and st.checkbox("Include open reading · " + current[0], value=True):
         files.append(current)
     if len(uploads) > 4:
         st.warning("Choose up to four uploads per set.")
@@ -72,6 +69,27 @@ def studio():
         for label, value in sources.items():
             st.caption(label)
             st.text(value)
+    route = st.radio("Study method", ["Recall practice", "Generate a study set"], horizontal=True)
+    if route == "Recall practice":
+        label = st.selectbox("Practice source", list(sources))
+        fingerprint = hashlib.sha256((label + sources[label]).encode()).hexdigest()
+        st.write("Without looking back, explain the central idea and give one example.")
+        attempt = st.text_area("Your explanation", key="recall-" + fingerprint)
+        if attempt.strip() and st.toggle("Check against the source", key="check-" + fingerprint):
+            st.caption(label)
+            st.text(sources[label])
+            correction = st.text_area(
+                "What would you add or correct?", key="correction-" + fingerprint
+            )
+            st.download_button(
+                "Download practice notes",
+                f"{label}\n\n{attempt}\n\nRevision\n{correction}",
+                "recall-practice.txt",
+            )
+        return
+    if st.get_option("server.address") not in ("localhost", "127.0.0.1", "::1"):
+        st.info("AI generation uses a signed-in CLI on your own computer.")
+        return
     mode = st.selectbox("Create", MODES)
     goal = st.text_input("What are you trying to learn?", max_chars=600)
     provider = st.selectbox("AI connection", list(PROVIDERS))
